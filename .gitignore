@@ -1,0 +1,17 @@
+# Dataset 3D
+3DPotteryDataset_v_1/
+
+# Environnements Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# IDE
+.vscode/
+.idea/
+
+# Fichiers temporaires
+*.log
+.DS_Store
+Thumbs.db
