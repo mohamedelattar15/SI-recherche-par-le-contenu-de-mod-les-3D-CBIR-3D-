@@ -54,15 +54,23 @@ avec `alpha + beta + gamma = 1`.
 
 Commencer par des poids égaux et fixer les poids avant l'évaluation finale. Ne pas régler les poids à partir des requêtes du test final.
 
+> **Note par rapport à l'article :** dans l'article (section 4.2), la stratégie proposée pour combiner les descripteurs est une recherche *multi-étapes* (*multi-step* : pré-filtrage avec un premier descripteur puis réordonnancement avec un second). La fusion linéaire pondérée des distances est un choix d'implémentation simple et justifié pour comparer la combinaison des trois descripteurs ; les deux approches peuvent être discutées (voire comparées) dans le rapport.
+
 ## 6. Score de similarité
 
-Le classement par distance croissante suffit pour une recherche top-k. Si l'interface affiche un score entre 0 et 1, définir et justifier une transformation monotone, par exemple :
+Le classement par distance croissante suffit pour une recherche top-k. Si l'interface affiche un score entre 0 et 1, définir et justifier la transformation monotone retenue :
 
-\[
-s(q,x)=\frac{1}{1+d(q,x)}
-\]
+- Formule de l'article (section 4.1, éq. 4.4) :
+  \[
+  s(q,x)=1-\frac{d(q,x)}{d_{\max}}
+  \]
+  où $d_{\max}$ est la distance maximale dans l'espace des caractéristiques.
+- Alternative applicative (qui évite de recalculer $d_{\max}$ à chaque ajout de modèle) :
+  \[
+  s(q,x)=\frac{1}{1+d(q,x)}
+  \]
 
-Cette transformation est une convention d'application, pas nécessairement la formule de similarité de l'article.
+Documenter clairement celle qui est retenue dans l'application.
 
 ## 7. Indexation simple
 

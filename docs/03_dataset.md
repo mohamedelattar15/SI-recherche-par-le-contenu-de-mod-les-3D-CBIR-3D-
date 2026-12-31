@@ -41,6 +41,8 @@ Le sujet demande entre cinq et sept sous-dossiers pour les tests.
 
 Si les dossiers représentent des catégories, elles peuvent servir à définir la pertinence : deux modèles d'une même catégorie sont considérés pertinents. Vérifier cette interprétation dans les métadonnées et expliquer que l'appartenance à une catégorie ne signifie pas nécessairement une identité géométrique.
 
+> **Constat sur le dataset local (`3DPotteryDataset_v_1/3D Models`) :** 37 sous-dossiers de fichiers `.obj` sont présents. Le dossier `All Models` (1012 fichiers) est un agrégateur et doit être exclu de la sélection. Les dossiers `Abstract` et `Other` regroupent des formes hétérogènes ; privilégier des catégories homogènes et suffisamment peuplées (par exemple parmi `Amphora`, `Alabastron`, `Kalathos`, `Modern-Vase`, `Modern-Glass`, `Psykter`, `Native American - Bottle`).
+
 ## Organisation locale
 
 ```text

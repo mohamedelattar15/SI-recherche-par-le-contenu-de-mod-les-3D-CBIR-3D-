@@ -23,14 +23,14 @@ Préciser si le centroïde est calculé sur les sommets, la surface ou le volume
 
 ### Échelle
 
-Une convention possible consiste à ramener la plus grande dimension de la boîte englobante à une valeur fixe :
+Une option d'implémentation consiste à ramener la plus grande dimension de la boîte englobante à une valeur fixe :
 
 ```python
 scale = target_size / max_extent
 vertices_normalized = vertices_centered * scale
 ```
 
-C'est une option d'implémentation. Vérifier la convention exacte de l'article avant de prétendre la reproduire.
+**Écart avec l'article à documenter :** l'article (section 3.1, éq. 3.3) normalise l'échelle en imposant un volume constant ($m_{000} = \text{constante}$). Le redimensionnement par `max_extent` est une alternative pratique lorsque certains maillages `.obj` sont ouverts (volume signé mal défini), mais cette différence doit être explicitement signalée dans le rapport.
 
 ### Orientation
 
@@ -58,6 +58,8 @@ La squelettisation réduit le volume binaire à une structure fine qui vise à p
 L'article décrit une méthode de *thinning*. Il précise que le squelette n'est pas nécessairement invariant à la translation, rotation et échelle ; il sert principalement à construire le graphe squelettique.
 
 Attention : un algorithme de squelette 2D ne convient pas automatiquement à un volume 3D. Vérifier que la méthode choisie prend en charge les données 3D.
+
+Remarque vis-à-vis de l'énoncé : même si les 3 premiers descripteurs (*moment invariants*, *geometric parameters*, *principal moments*) n'utilisent pas directement le squelette, l'étape de squelettisation 3D reste à implémenter et à visualiser pour répondre à la consigne du professeur (et reste indispensable si le 4ᵉ descripteur est ajouté).
 
 ## 4. Graphe squelettique
 

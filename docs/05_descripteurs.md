@@ -10,20 +10,37 @@ Les moments décrivent la distribution spatiale de la forme. Pour une densité `
 m_{lmn} = \iiint x^l y^m z^n f(x,y,z)\,dx\,dy\,dz
 \]
 
-Les moments centraux réduisent l'effet de la translation. Une normalisation par le volume réduit l'effet de l'échelle. L'article forme ensuite une matrice de moments normalisés et en extrait des invariants.
+Les moments centraux $\mu_{lmn}$ éliminent l'effet de la translation. La normalisation par le volume $\mu_{000}$ élimine l'effet de l'échelle :
 
-Les équations (3.6) à (3.9) du PDF définissent les trois composantes `F1`, `F2`, `F3`.
+\[
+I_{lmn} = \frac{\mu_{lmn}}{\mu_{000}^{5/3}}
+\]
+
+L'article (p. 6, éq. 3.6 à 3.9) forme la matrice symétrique $I$ des moments normalisés d'ordre 2 et en extrait les trois invariants $F_1$, $F_2$, $F_3$ :
+
+\[
+F_1 = I_{200} + I_{020} + I_{002}
+\]
+
+\[
+F_2 = I_{002}I_{200} + I_{002}I_{020} + I_{020}I_{200} - I_{101}^2 - I_{110}^2 - I_{011}^2
+\]
+
+\[
+F_3 = I_{002}I_{200}I_{020} + 2I_{110}I_{011}I_{101} - I_{101}^2 I_{020} - I_{011}^2 I_{200} - I_{110}^2 I_{002}
+\]
+
+Ces quantités correspondent respectivement à la trace, la somme des mineurs principaux $2 \times 2$ et le déterminant de la matrice $I$.
 
 **Vecteur :** `[F1, F2, F3]`.
 
 Étapes :
-1. calculer les moments ;
-2. calculer les moments centraux ;
-3. normaliser par une puissance du volume ;
-4. construire la matrice de moments ;
-5. calculer les invariants du polynôme caractéristique.
+1. centrer le modèle à l'origine et calculer les moments centraux $\mu_{lmn}$ ;
+2. calculer le volume $\mu_{000}$ et normaliser par $\mu_{000}^{5/3}$ ;
+3. construire la matrice symétrique $I$ des moments normalisés d'ordre 2 ;
+4. calculer $F_1$, $F_2$, $F_3$.
 
-Vérifier soigneusement les indices et exposants dans le PDF. Tester l'invariance en translatant, tournant et redimensionnant un modèle.
+Selon l'article (section 3.5.3), ces invariants ne nécessitent ni normalisation préalable d'échelle ni normalisation d'orientation (seul le centrage à l'origine est requis), ce qui évite les erreurs induites par le rééchelonnement. Tester l'invariance en translatant, tournant et redimensionnant un modèle.
 
 ## 2. Paramètres géométriques
 

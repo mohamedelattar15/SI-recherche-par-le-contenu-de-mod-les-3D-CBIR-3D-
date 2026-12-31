@@ -29,7 +29,7 @@ L'article rapporte une base de **113 formes d'ingénierie** : 86 formes classée
 
 Les auteurs concluent que les moments principaux, les moments invariants et les paramètres géométriques sont plus utiles pour la recherche générale que le descripteur spectral du graphe utilisé seul. Ils indiquent aussi qu'une stratégie multi-étapes améliore le rappel dans leurs expériences.
 
-L'article rapporte une amélioration de 51 % du rappel moyen pour sa stratégie multi-étapes par rapport à la meilleure recherche individuelle de son protocole. Ce chiffre appartient à l'article : ne le présentez pas comme un résultat de votre application.
+L'article rapporte une amélioration de 51 % pour sa stratégie multi-étapes par rapport à la meilleure recherche individuelle de son protocole (*principal moments*). La section 4.2 (p. 10) parle de précision et la conclusion (p. 11) de rappel moyen ; dans le protocole où $|R| = |A|$ (nombre de résultats égal à la taille du groupe), précision et rappel sont identiques. Ce chiffre appartient à l'article : ne le présentez pas comme un résultat de votre application.
 
 ## Synthèse critique
 
@@ -56,4 +56,4 @@ L'article rapporte une amélioration de 51 % du rappel moyen pour sa stratégie 
 
 ## Référence bibliographique
 
-Reprendre les auteurs, l'année, le support et les pages exactement depuis la première page du PDF fourni. Ne pas compléter ces informations par supposition.
+Auteurs et affiliation figurant sur la première page du PDF fourni : K. Lou, S. Prabhakar et K. Ramani, *Content-based Three-dimensional Engineering Shape Search*, Purdue University (PRECISE, School of Mechanical Engineering & Department of Computer Science), West Lafayette, IN 47907, 12 pages. L'année et le support de publication ne sont pas imprimés sur la première page du PDF (les références [6] et [8] datent de 2003) : vérifier le support exact dans les métadonnées officielles avant de le compléter.
