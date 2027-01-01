@@ -1,79 +1,50 @@
-# 06 — Indexation et recherche par similarité
+# 06 — Indexation, distances et fusion
 
-## 1. Que stocker ?
+## Index simple intégré
 
-Chaque modèle reçoit un identifiant stable et des vecteurs :
+La base SQLAlchemy de Perceptra conserve les modèles et descripteurs. Un index numérique reconstruit à partir des vecteurs validés contient, pour chaque famille, une matrice de lignes dans le même ordre que la liste des identifiants. Une comparaison exhaustive constitue la référence initiale ; aucun moteur vectoriel externe n'est prévu.
 
-```text
-model_id: model_001
-moment_invariants: [F1, F2, F3]
-geometric_parameters: [g1, g2, g3, g4, g5]
-principal_moments: [lambda1, lambda2, lambda3]
-```
+Un manifeste d'index enregistre identifiants, corpus, dimensions, versions, signature de prétraitement, normalisation et empreinte des paramètres. Ne pas comparer des versions ou conventions différentes. Construire l'index dans un emplacement temporaire et le rendre actif après contrôle complet.
 
-Ce sont des variables illustratives, pas des résultats.
+## Mise à l'échelle par composante
 
-## 2. Stockage
+Choix proposé pour le projet : standardiser chaque composante j sur le corpus de référence de l'index, avec `z_j = (x_j - moyenne_j) / ecart_type_j`. Enregistrer ces statistiques et les appliquer telles quelles aux requêtes ; ne pas recalculer une normalisation séparée pour chaque vecteur comme dans le moteur image actuel.
 
-SQLite suffit pour un premier prototype :
-- table `models` : identifiant, chemin, catégorie, statut ;
-- table `descriptors` : identifiant, type, vecteur, version de calcul.
+Une composante constante sur le corpus est masquée pour tous les modèles et requêtes de cet index ; conserver ce masque et un seuil numérique explicite. Rejeter les vecteurs non finis. Si toute une famille est constante, elle ne distingue pas les candidats : le signaler et revoir l'expérience avant de publier une fusion.
 
-Conserver aussi les paramètres de prétraitement et la version du code.
+Pour l'expérience de recherche dans une base fixe, ajuster ces statistiques sur la galerie entière sans utiliser les étiquettes est une convention transductive proposée : les requêtes internes appartiennent au corpus. La déclarer dans le rapport. Si une évaluation avec séparation entraînement/test est retenue, ajuster les statistiques uniquement sur la référence d'entraînement, puis les figer. Ne pas mélanger les protocoles.
 
-## 3. Recherche exhaustive
+## Distance individuelle
 
-Comparer la requête à tous les vecteurs stockés. C'est une référence simple, vérifiable et adaptée à une première version.
+Après standardisation, proposer pour la famille f de dimension active p :
 
-1. calculer une distance ;
-2. trier par ordre croissant ;
-3. exclure la requête elle-même si elle est dans la base ;
-4. retourner les `k` premiers résultats.
+`d_f(q, x) = sqrt(sum_j((z_qj - z_xj)^2) / p)`.
 
-## 4. Distance euclidienne pondérée
+La division par p réduit l'effet du nombre de composantes lors de la fusion des familles 3/5/3. Cette distance correspond à une euclidienne avec pondération uniforme des composantes actives ; la standardisation ajoute une pondération liée à leur dispersion. C'est un choix applicatif justifié par les échelles différentes, à distinguer des paramètres précis de l'article.
 
-L'article présente une distance pondérée :
+La section 4.1 et l'équation 4.3 du PDF présentent une distance euclidienne pondérée. Vérifier visuellement les symboles avant de transcrire la formule. La valeur d'une distance n'est pas une probabilité de pertinence.
 
-\[
-d(q,x)=\sqrt{\sum_{i=1}^{n}w_i(q_i-x_i)^2}
-\]
+## Fusion
 
-`q` est le vecteur requête, `x` le vecteur candidat et `w_i` le poids de la composante.
+Comparer E1 = MI, E2 = GP, E3 = PM et E4 = fusion. Proposition initiale figée avant test :
 
-## 5. Combinaison des descripteurs
+`D(q, x) = (d_MI(q, x) + d_GP(q, x) + d_PM(q, x)) / 3`.
 
-Les descripteurs ont des dimensions et des échelles différentes. Ne pas fusionner directement leurs valeurs brutes sans étude.
+Les composantes sont standardisées et les distances ajustées par leur dimension active. Il n'est pas prévu de min-max recalculé sur les résultats de chaque requête. Garder les mêmes poids pour tous les candidats ; exclure du corpus commun un modèle auquel manque une famille, plutôt que renormaliser ses poids et fausser la comparaison.
 
-Une approche consiste à calculer une distance par descripteur, normaliser chaque distance, puis les combiner :
+La recherche multi-étapes de l'article (section 4.2) filtre puis réordonne un sous-ensemble. Cette méthode est différente de notre fusion linéaire et pourra être étudiée après les quatre expériences minimales. Ne pas présenter la fusion comme une reproduction de sa stratégie multi-étapes.
 
-\[
-D(q,x)=\alpha D_{MI}+\beta D_{GP}+\gamma D_{PM}
-\]
+## Classement et réponses
 
-avec `alpha + beta + gamma = 1`.
+1. Vérifier que l'index et les familles demandées sont disponibles et compatibles.
+2. Contrôler l'accès à la requête et charger ses vecteurs.
+3. Calculer les distances sur les candidats du périmètre autorisé.
+4. Exclure son identifiant ; appliquer aussi la politique figée de doublons.
+5. Trier par distance croissante, puis par identifiant pour les égalités.
+6. Retourner au plus k résultats avec distances individuelles et globale.
 
-Commencer par des poids égaux et fixer les poids avant l'évaluation finale. Ne pas régler les poids à partir des requêtes du test final.
+Conserver la précision des nombres jusqu'au classement ; arrondir seulement pour l'affichage. L'interface présente une distance, sans inventer de pourcentage de similarité. Un futur score monotone devra être défini et nommé séparément.
 
-> **Note par rapport à l'article :** dans l'article (section 4.2), la stratégie proposée pour combiner les descripteurs est une recherche *multi-étapes* (*multi-step* : pré-filtrage avec un premier descripteur puis réordonnancement avec un second). La fusion linéaire pondérée des distances est un choix d'implémentation simple et justifié pour comparer la combinaison des trois descripteurs ; les deux approches peuvent être discutées (voire comparées) dans le rapport.
+## Cas invalides
 
-## 6. Score de similarité
-
-Le classement par distance croissante suffit pour une recherche top-k. Si l'interface affiche un score entre 0 et 1, définir et justifier la transformation monotone retenue :
-
-- Formule de l'article (section 4.1, éq. 4.4) :
-  \[
-  s(q,x)=1-\frac{d(q,x)}{d_{\max}}
-  \]
-  où $d_{\max}$ est la distance maximale dans l'espace des caractéristiques.
-- Alternative applicative (qui évite de recalculer $d_{\max}$ à chaque ajout de modèle) :
-  \[
-  s(q,x)=\frac{1}{1+d(q,x)}
-  \]
-
-Documenter clairement celle qui est retenue dans l'application.
-
-## 7. Indexation simple
-
-Un tableau NumPy de vecteurs et une recherche exhaustive constituent une première indexation reproductible. Documenter la structure, le nombre de modèles, le temps de construction et le temps de recherche.
-
-Ne pas comparer des vecteurs de dimensions ou versions différentes. Appliquer exactement le même prétraitement à la requête.
+Refuser k non entier ou non positif, type inconnu, index absent/périmé, vecteur manquant, dimension incompatible et valeur non finie. Pour une requête seule dans le corpus, une liste vide est valide. Ne pas utiliser la catégorie vraie pour sélectionner les candidats de l'expérience principale.

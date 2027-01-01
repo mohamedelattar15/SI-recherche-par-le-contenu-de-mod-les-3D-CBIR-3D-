@@ -1,108 +1,98 @@
-# 08 — Architecture et plan de réalisation
+# 08 — Architecture intégrée à Perceptra
 
-## Architecture suggérée
+## Décision structurante
 
-```text
-MiniProjet-SI/
-├── README.md
-├── docs/
-├── dataset/
-│   ├── raw/
-│   ├── selected/
-│   └── processed/
-├── src/
-│   ├── preprocessing/
-│   │   ├── normalization.py
-│   │   ├── voxelization.py
-│   │   └── skeletonization.py
-│   ├── descriptors/
-│   │   ├── moment_invariants.py
-│   │   ├── geometric_parameters.py
-│   │   └── principal_moments.py
-│   ├── indexing/
-│   │   ├── storage.py
-│   │   └── similarity.py
-│   ├── evaluation/
-│   │   ├── metrics.py
-│   │   └── experiments.py
-│   └── visualization/
-├── app/
-├── tests/
-├── results/
-└── requirements.txt
+Conserver `Perceptra/` comme application unique. Ajouter le domaine 3D dans ses couches existantes, sans déplacer le code image ni créer un second `src/` ou `app/` à la racine.
+
+```mermaid
+flowchart TD
+    UI[Tableau de bord SvelteKit] --> IMG[Fonctionnalités images existantes]
+    UI --> WEB[Catalogue, détail et recherche 3D]
+    WEB --> API[Blueprints Flask 3D]
+    API --> QUERY[Service de recherche 3D]
+    CLI[Préparation hors requête HTTP] --> LOAD[Validation des modèles]
+    LOAD --> PRE[Normalisation, voxels, squelette]
+    PRE --> DESC[Descripteurs 3D]
+    DESC --> DB[SQLAlchemy et stockage existants]
+    DB --> INDEX[Index numérique versionné]
+    QUERY --> INDEX
+    QUERY --> DB
+    INDEX --> EVAL[Évaluation reproductible]
 ```
 
-Adapter cette structure au premier mini-projet au lieu de réécrire inutilement l'application existante.
+## Implantation cible — à créer ultérieurement
 
-## Ordre de réalisation
+```text
+Perceptra/
+├── src/
+│   ├── app.py                         # enregistrement des blueprints
+│   ├── cli.py                         # futur groupe 3D distinct de dataset image
+│   ├── models/
+│   │   └── shape3d.py                 # Model3D, ProcessingRun3D, Descriptor3D
+│   ├── routes/
+│   │   ├── models3d.py                # catalogue, détail, représentations, vecteurs
+│   │   └── query3d.py                 # configuration et recherche
+│   └── services/
+│       ├── storage.py                # abstraction existante réutilisée
+│       └── cbir3d/
+│           ├── loading.py            # lecture et validation
+│           ├── preprocessing.py      # transformations
+│           ├── descriptors/
+│           │   ├── moment_invariants.py
+│           │   ├── geometric_parameters.py
+│           │   └── principal_moments.py
+│           ├── indexing.py           # matrice, identifiants, scaler, versions
+│           ├── search.py             # distances, fusion, exclusion et tri
+│           ├── service.py            # orchestration base et stockage
+│           └── evaluation.py         # métriques et expériences
+├── migrations/versions/              # migrations additives
+├── tests/                           # tests 3D et non-régression image
+├── configs/cbir3d/                   # futurs paramètres et manifeste versionnés
+├── storage/cbir3d/                   # futures sorties lourdes locales ignorées
+└── web/src/
+    ├── lib/models3d.ts               # futur client typé
+    ├── lib/query3d.ts                # futur client de recherche
+    └── routes/(dashboard)/dashboard/3d/
+        ├── +page.svelte             # catalogue
+        ├── models/[id]/+page.svelte  # détail
+        ├── search/+page.svelte       # recherche
+        └── evaluation/+page.svelte   # consultation des expériences
+```
 
-### Étape 1 — Données
-Télécharger, extraire, compter, vérifier les formats, choisir les catégories et créer l'inventaire CSV.
+Cette arborescence décrit la cible, pas des fichiers déjà créés. Scinder `preprocessing.py` si sa taille le justifie ; éviter les abstractions sans besoin concret. Les contrats du document 09 donnent les entités minimales.
 
-**Validation :** tous les fichiers sélectionnés sont lisibles ou les erreurs sont documentées.
+## Flux de préparation
 
-### Étape 2 — Prétraitement
-Implémenter normalisation, voxelisation et squelettisation 3D. Sauvegarder les sorties intermédiaires.
+1. Lire le manifeste, contrôler les fichiers et les métadonnées.
+2. Valider chaque modèle, attribuer son identité et enregistrer les erreurs.
+3. Produire représentations et vecteurs avec une configuration versionnée.
+4. Persister métadonnées et descripteurs ; stocker les représentations sur disque.
+5. Construire un index homogène avec les paramètres de standardisation.
+6. Activer l'index après validation complète ; garder l'ancien si la reconstruction échoue.
 
-**Validation :** visualiser plusieurs modèles à chaque étape.
+Les calculs du benchmark passent par une future extension de la CLI existante, hors des requêtes HTTP. Aucune file de tâches supplémentaire n'est prévue à ce stade.
 
-### Étape 3 — Descripteurs
-Implémenter les trois descripteurs choisis et tester les dimensions, la stabilité et la reproductibilité.
+## Flux de recherche
 
-**Validation :** aucun vecteur ne contient NaN ou infini.
+L'interface envoie modèle requête, méthode et k. Le backend contrôle l'accès, charge les vecteurs compatibles, calcule les distances et exclut la requête. Il retourne rang, distances et références des modèles. Les représentations déjà calculées ne sont pas recalculées à chaque recherche.
 
-### Étape 4 — Stockage et recherche
-Enregistrer les vecteurs, calculer les distances, trier et afficher les voisins.
+Un futur import externe applique le pipeline exact de l'index. Si le calcul est long, il doit présenter un statut consultable avant recherche ; aucun temps de réponse n'est garanti sans mesure.
 
-**Validation :** une requête retourne des résultats valides.
+## Écrans
 
-### Étape 5 — Évaluation
-Définir la pertinence, exécuter les quatre expériences, calculer les métriques et produire tableaux et courbes.
+| Écran proposé | Contenu |
+|---|---|
+| Catalogue | Catégorie, aperçu disponible, nom, état, action de requête |
+| Détail | Métadonnées, original/normalisé/voxels/squelette disponibles, valeurs nommées des descripteurs et versions |
+| Recherche | Requête, famille ou fusion, k, résultats classés et distances |
+| Évaluation | Configuration, effectifs, exclusions, tableaux E1–E4 et graphiques réellement produits |
 
-**Validation :** même protocole pour toutes les méthodes.
+Ajouter les liens à la sidebar, garder authentification, composants, langues et style existants. Les filtres de catalogue ne restreignent pas silencieusement l'évaluation à la classe de la requête.
 
-### Étape 6 — Intégration Web
-Ajouter la sélection/importation d'une requête, afficher le modèle, les résultats 3D ou aperçus et les distances.
+## Stockage et configuration
 
-### Étape 7 — Rapport
-Rédiger à partir des expériences réellement exécutées.
+Le dataset reste à `3DPotteryDataset_v_1/`. Une configuration fournit sa racine ; aucun chemin utilisateur absolu n'est codé. Les petits manifestes et paramètres iront dans `Perceptra/configs/cbir3d/`.
 
-## Tests logiciels minimaux
+Sous le stockage configuré de Perceptra, proposer `cbir3d/processed/`, `cbir3d/indexes/` et `cbir3d/experiments/`. Les données lourdes restent locales. Les figures/tableaux choisis pour le rapport seront exportés explicitement après les expériences.
 
-- chargement d'un modèle valide et rejet d'un modèle invalide ;
-- normalisation reproductible ;
-- dimensions voxel correctes ;
-- vecteurs de dimension fixe ;
-- distances finies et non négatives ;
-- distance d'un vecteur avec lui-même égale à zéro ;
-- tri croissant des résultats ;
-- exclusion de la requête ;
-- métriques correctes sur un petit exemple connu.
-
-## Plan du rapport (8 à 15 pages)
-
-1. Introduction.
-2. État de l'art et synthèse critique.
-3. Dataset et prétraitement.
-4. Calcul des descripteurs.
-5. Métriques d'évaluation.
-6. Simulations et résultats comparatifs.
-7. Conclusion.
-8. Bibliographie et notes de fin.
-
-## Checklist
-
-- [ ] Dataset inspecté et décrit.
-- [ ] Entre 5 et 7 sous-dossiers sélectionnés.
-- [ ] Normalisation implémentée.
-- [ ] Voxelisation implémentée.
-- [ ] Squelettisation 3D implémentée.
-- [ ] Au moins trois descripteurs calculés.
-- [ ] Vecteurs stockés.
-- [ ] Distance définie et justifiée.
-- [ ] Recherche top-k fonctionnelle.
-- [ ] Descripteurs évalués séparément.
-- [ ] Combinaison évaluée.
-- [ ] Tableaux et courbes produits.
-- [ ] Code commenté et exécutable.
-- [ ] Rapport PDF de 8 à 15 pages.
+Le plan d'exécution se trouve uniquement dans [PLAN_DE_DEVELOPPEMENT.md](../PLAN_DE_DEVELOPPEMENT.md).

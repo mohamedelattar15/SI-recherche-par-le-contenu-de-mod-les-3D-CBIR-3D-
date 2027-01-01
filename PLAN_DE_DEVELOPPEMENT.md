@@ -1,99 +1,59 @@
-# Plan de développement — CBIR 3D
+# Plan de développement — extension 3D de Perceptra
 
-> Ce plan organise le travail demandé dans l'énoncé. Il ne remplace pas les consignes du professeur. Les choix techniques restent à confirmer après inspection du dataset et du mini-projet 1.
+Conception révisée le 1er janvier 2027 ; implémentation 3D à réaliser. Échéance officielle : 16 janvier 2027. Ce plan organise le travail sans remplacer l'énoncé.
 
-## Objectif
+## 0 — Conception et inspection
 
-Étendre l'application Web du mini-projet 1 afin de rechercher des modèles 3D similaires à partir du contenu géométrique de leurs formes.
+- [x] Relire l'énoncé, analyser Perceptra et extraire les sections pertinentes de l'article.
+- [x] Inspecter le dataset local et compter les fichiers.
+- [x] Proposer architecture intégrée, contrats et protocole.
+- [ ] Confirmer les six dossiers après validation des modèles et des métadonnées.
+- [ ] Contrôler visuellement les formules et résoudre les conventions ouvertes.
 
-## Étapes de réalisation
+Références : [index documentaire](docs/README.md), [registre des décisions](docs/10_decisions_et_limites.md).
 
-### 1. Cadrage et vérification des sources
-- Relire l'énoncé et l'article fourni par le professeur.
-- Récupérer le benchmark indiqué : <https://www.ipet.gr/~akoutsou/benchmark/>.
-- Examiner les formats, l'arborescence et les catégories réellement présentes.
-- Choisir **5 à 7 sous-dossiers de modèles**, conformément à l'énoncé.
-- Examiner le code du mini-projet 1 pour préparer l'intégration.
+## 1 — Environnement et corpus
 
-**Validation :** dataset disponible, sous-dossiers sélectionnés et documentés, formats identifiés, architecture existante comprise.
+Vérifier versions et fichiers de verrouillage ; exécuter les contrôles du projet 1 pour établir une référence. Vérifier la compatibilité des bibliothèques 3D avant ajout. Construire un inventaire par modèle, détecter les doublons par contenu, vérifier les classes et figer un manifeste de 5 à 7 dossiers. Ne pas additionner `All Models` aux catégories.
 
-### 2. Préparation des modèles 3D
-- Charger les modèles et vérifier qu'ils sont lisibles.
-- Appliquer la normalisation nécessaire à la comparaison.
-- Produire une représentation voxelisée.
-- Réaliser la squelettisation 3D lorsque nécessaire, notamment pour le descripteur de graphe squelettique.
-- Enregistrer les résultats intermédiaires et signaler les modèles qui échouent.
+Validation : sources préservées, effectifs réels, erreurs explicites et pertinence documentée.
 
-**Validation :** pipeline reproductible sur un échantillon puis sur les modèles retenus ; contrôles visuels et statistiques des sorties.
+## 2 — Prétraitement
 
-### 3. Implémentation des descripteurs
-L'énoncé demande d'implémenter **au moins 3 des 4 descripteurs** étudiés dans l'article :
-1. invariants de moments ;
-2. paramètres géométriques ;
-3. moments principaux ;
-4. valeurs propres de la matrice d'adjacence du graphe squelettique.
+Sur un échantillon de chaque catégorie, définir densité et volume ; produire normalisation, voxelisation et squelettisation. Enregistrer transformations et paramètres ; résoudre le cas des modèles ouverts avant toute division par le volume.
 
-- Implémenter les descripteurs retenus selon les définitions de l'article.
-- Vérifier les dimensions, les valeurs non finies et les cas limites.
-- Sauvegarder les vecteurs avec l'identifiant du modèle.
+Validation : contrôles visuels/numériques, cas invalides et reproductibilité. La squelettisation reste dans le périmètre même sans descripteur spectral.
 
-**Validation :** chaque modèle traité possède les vecteurs attendus ; tests ciblés des calculs et cas invalides.
+## 3 — Descripteurs
 
-### 4. Indexation et recherche par similarité
-- Construire un index ou stockage persistant des descripteurs.
-- Calculer la distance entre le modèle requête et les modèles indexés.
-- Justifier la métrique et la normalisation des caractéristiques.
-- Trier les résultats par distance croissante.
-- Exclure le modèle requête de ses propres résultats.
-- Prévoir une fusion afin de comparer la recherche combinée aux recherches individuelles.
+Implémenter les moments invariants, paramètres géométriques et moments principaux après résolution des conventions. Documenter les adaptations et préparer l'affichage des composantes et versions.
 
-**Validation :** une requête retourne une liste ordonnée et reproductible de modèles similaires.
+Validation : dimensions attendues 3/5/3 pour ce trio, valeurs finies, invariances appropriées et cas synthétiques connus.
 
-### 5. Intégration dans l'application Web
-- Réutiliser autant que possible l'architecture et les composants du mini-projet 1.
-- Ajouter le chargement ou la sélection d'un modèle requête.
-- Présenter les modèles retrouvés avec leur identifiant et, si le format le permet, un aperçu 3D.
-- Gérer les erreurs de fichier, de calcul et d'indexation.
-- Ne pas réécrire les fonctionnalités existantes sans nécessité.
+## 4 — Persistance et indexation
 
-**Validation :** parcours complet depuis l'interface jusqu'aux résultats, avec un jeu de données de test.
+Ajouter les entités par migration additive ; construire matrice d'index, identifiants et standardisation de corpus. Enregistrer la signature de configuration.
 
-### 6. Évaluation expérimentale
-- Définir les classes de pertinence à partir de l'organisation réelle du benchmark, si elle fournit des catégories exploitables.
-- Calculer les métriques adaptées, notamment précision, rappel et moyenne de précision (AP/mAP), selon le protocole retenu.
-- Comparer les descripteurs individuellement.
-- Évaluer la combinaison/fusion des descripteurs.
-- Présenter les résultats sous forme de tableaux et graphiques.
-- Décrire les limites et les cas d'échec observés.
+Validation : reconstruction déterministe, refus des vecteurs incompatibles et activation de l'index seulement après succès.
 
-**Validation :** résultats reproductibles, protocole explicite et comparaison équitable.
+## 5 — Recherche et intégration Web
 
-### 7. Rapport et livraison
+Ajouter catalogue, détail, sélection de requête et résultats dans Perceptra. Implémenter distances et fusion selon le document 06.
 
-Préparer le rapport de **8 à 15 pages** demandé dans l'énoncé, avec les rubriques attendues : introduction, état de l'art, descripteurs, métriques d'évaluation, simulations/résultats comparant les descripteurs et leur fusion, conclusion et bibliographie/notes.
+Validation : distances finies/non négatives, tri sans arrondi, exclusion de la requête, droits d'accès, états sans index, parcours complet et non-régression image.
 
-Livrer le rapport au format demandé (PDF/DOC selon l'énoncé) et le code source commenté.
+## 6 — Expériences
 
-## Ordre conseillé des priorités
+Figer corpus commun et paramètres avant E1–E4. Mesurer P@k, R@k et mAP sur les mêmes requêtes ; conserver effectifs, exclusions et résultats par classe. Examiner la redondance entre les moments ; ne pas présupposer un gain de fusion.
 
-1. Faire fonctionner le pipeline sur quelques modèles.
-2. Valider les descripteurs un par un.
-3. Construire la recherche et vérifier le classement.
-4. Traiter les 5 à 7 sous-dossiers retenus.
-5. Réaliser les expériences comparatives.
-6. Finaliser l'interface et le rapport.
+Validation : métriques vérifiées sur un exemple connu et expériences reproductibles. La recherche multi-étapes peut compléter E1–E4 ensuite.
 
-## Critères de fin
+## 7 — Livraison
 
-- [ ] 5 à 7 sous-dossiers du benchmark utilisés et identifiés.
-- [ ] Prétraitement 3D documenté et reproductible.
-- [ ] Au moins 3 des 4 descripteurs implémentés.
-- [ ] Indexation et recherche par similarité fonctionnelles.
-- [ ] Distance et fusion justifiées.
-- [ ] Résultats individuels et combinés évalués.
-- [ ] Application Web intégrée au mini-projet 1.
-- [ ] Rapport et code commenté livrables.
+Rédiger le rapport de 8 à 15 pages, documenter les commandes réellement implémentées et livrer le code commenté.
 
-## Points à ne pas inventer
+Validation : reconstruction depuis un environnement préparé, chiffres cohérents avec les sorties et absence de données lourdes ajoutées involontairement à Git.
 
-Ne pas supposer le nombre exact de modèles, les noms des catégories, les extensions de fichiers ou les résultats expérimentaux avant d'avoir inspecté le dataset et exécuté les expériences. Les chiffres du papier sont les résultats publiés par ses auteurs, pas les résultats du projet étudiant.
+## Règle de progression
+
+Valider une étape par ses preuves. Consigner les conventions indéterminées dans le registre et poursuivre les tâches indépendantes. Signaler toute contradiction avec l'énoncé et demander une décision avant le travail concerné.

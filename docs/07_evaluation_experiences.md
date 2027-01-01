@@ -1,86 +1,47 @@
-# 07 — Évaluation et simulations
+# 07 — Protocole d'évaluation proposé
 
-## 1. Vérité terrain
+## Corpus et pertinence
 
-Pour mesurer la recherche, définir les modèles pertinents pour chaque requête.
+Confirmer six dossiers après validation du dataset. Vérifier la correspondance entre fichiers, identifiants et métadonnées ; retenir la même classe comme règle de pertinence seulement après ce contrôle. Une catégorie de récipient est une approximation de similarité de forme, à discuter dans le rapport.
 
-Si les sous-dossiers représentent des catégories, une règle possible est de considérer pertinents les modèles de la même catégorie que la requête. Vérifier cette règle dans les métadonnées et discuter sa limite : même catégorie ne signifie pas nécessairement forme identique.
+Figer un corpus commun de modèles possédant les trois familles valides avec la même configuration. Rapporter les fichiers de départ, doublons, échecs par étape, exclusions et effectifs finaux par classe. Ne pas améliorer artificiellement une méthode en modifiant son corpus ou ses requêtes.
 
-Exclure la requête elle-même de l'évaluation.
+## Requêtes et protocole
 
-## 2. Precision@k
+Proposition : chaque modèle du corpus commun devient une requête, recherchée dans ce même corpus privé de lui-même. L'index et ses statistiques sont figés selon le document 06 ; les identifiants/empreintes servent à éviter les doublons de requête. Définir une politique de déduplication avant expérience.
 
-\[
-P@k=\frac{\text{résultats pertinents parmi les }k}{k}
-\]
+Une classe ayant moins de deux modèles valides ne fournit pas de requête évaluable pour rappel/AP. Signaler ce cas, ne pas diviser par zéro ni supprimer silencieusement la classe. Si cela compromet les 5 à 7 dossiers exploitables, revoir et documenter la sélection avant les mesures finales.
 
-Proportion de résultats pertinents dans les `k` premiers.
+Les paramètres, catégories et poids sont fixés avant test. Toute optimisation utilise des requêtes de validation distinctes. L'évaluation ne comporte ni feedback utilisateur ni filtre sur la catégorie de la requête.
 
-## 3. Recall@k
+## Métriques
 
-\[
-R@k=\frac{\text{résultats pertinents parmi les }k}
-{\text{nombre total de modèles pertinents pour la requête}}
-\]
+Pour une requête q, `R_q` est le nombre de modèles pertinents de la galerie après exclusion de q. `rel_q(r)` vaut 1 si le résultat au rang r est pertinent.
 
-Part des modèles pertinents retrouvés.
+- `P@k = somme(r=1..k, rel_q(r)) / k`.
+- `R@k = somme(r=1..k, rel_q(r)) / R_q`.
+- `AP(q) = somme(r=1..N_q, P@r * rel_q(r)) / R_q`, avec classement de toute la galerie de `N_q` candidats.
+- `mAP = moyenne des AP sur les requêtes évaluables`.
 
-## 4. Average Precision
+Proposer k = 5 et 10. Après contrôle des effectifs, ne conserver que les k inférieurs ou égaux au nombre de candidats de chaque requête. Si ce n'est pas possible, publier explicitement une métrique à taille effective, sans l'appeler P@k à dénominateur fixe. Calculer AP sur le classement complet ; une AP tronquée doit être nommée AP@k.
 
-\[
-AP(q)=\frac{1}{R_q}\sum_{k=1}^{N}P@k\cdot rel(k)
-\]
+Présenter les moyennes par requête et par classe afin de rendre visible le déséquilibre des effectifs. Préciser la méthode d'agrégation des courbes précision-rappel si une courbe moyenne est produite.
 
-`rel(k)=1` si le résultat au rang `k` est pertinent, sinon `0`. `R_q` est le nombre total de modèles pertinents pour la requête. Préciser la convention si le nombre de résultats retournés est limité.
+## Comparaisons
 
-## 5. Mean Average Precision
+| Expérience | Méthode | État |
+|---|---|---|
+| E1 | Moments invariants | À implémenter et mesurer |
+| E2 | Paramètres géométriques | À implémenter et mesurer |
+| E3 | Moments principaux | À implémenter et mesurer |
+| E4 | Fusion à poids égaux des trois | À implémenter et mesurer |
 
-\[
-mAP=\frac{1}{Q}\sum_{q=1}^{Q}AP(q)
-\]
+Conserver pour chaque requête : identifiants classés, distances, pertinence, AP, P@k et R@k. Publier les effectifs et paramètres avec les tableaux agrégés. Les temps d'extraction et de recherche sont mesurés séparément en indiquant matériel et conditions de cache.
 
-Moyenne des AP sur `Q` requêtes.
+La fusion ne garantit pas d'amélioration. Les moments invariants et principaux proviennent des moments d'ordre 2 et peuvent être redondants ; analyser les distances, corrélations ou classements au lieu d'attribuer d'avance un gain à leur combinaison.
 
-## 6. Expériences demandées
+## Reproductibilité et figures
 
-| Expérience | Méthode |
-|---|---|
-| E1 | Moments invariants seuls |
-| E2 | Paramètres géométriques seuls |
-| E3 | Moments principaux seuls |
-| E4 | Combinaison des trois |
+Chaque expérience référence le manifeste du corpus, la version de l'index, les statistiques de standardisation, la configuration des descripteurs, la version du code, les requêtes et l'environnement. Si une opération est aléatoire, fixer sa graine ; sinon ne pas en inventer une pour un calcul déterministe.
 
-Comparer au minimum Precision@k, Recall@k et mAP. Ajouter le temps de calcul et de recherche si possible.
-
-## 7. Protocole reproductible
-
-- sélectionner 5 à 7 sous-dossiers ;
-- fixer `k` ;
-- fixer la règle de pertinence ;
-- fixer les paramètres de prétraitement ;
-- fixer les poids de fusion avant le test final ;
-- utiliser les mêmes requêtes et conditions pour chaque méthode ;
-- indiquer le nombre réel de modèles et de requêtes.
-
-Si des paramètres sont ajustés, utiliser un ensemble de validation distinct du test final.
-
-## 8. Tableau à compléter
-
-| Méthode | Precision@k | Recall@k | mAP | Temps moyen |
-|---|---:|---:|---:|---:|
-| Moments invariants | À mesurer | À mesurer | À mesurer | À mesurer |
-| Paramètres géométriques | À mesurer | À mesurer | À mesurer | À mesurer |
-| Moments principaux | À mesurer | À mesurer | À mesurer | À mesurer |
-| Fusion | À mesurer | À mesurer | À mesurer | À mesurer |
-
-Ne jamais remplir ce tableau avec des chiffres estimés.
-
-## 9. Figures utiles
-
-- modèles représentatifs par catégorie ;
-- original, normalisé, voxelisé et squelettisé ;
-- courbes précision-rappel ;
-- comparaison P@k, R@k et mAP ;
-- exemples de résultats top-k.
-
-Analyser les confusions, l'effet de la résolution voxel, les échelles des caractéristiques, les limites de la vérité terrain et le coût de calcul.
+Figures à produire après exécution : représentations intermédiaires, exemples top-k réussis et échoués, comparaison E1–E4 et courbes pertinentes. Aucun chiffre du PDF ou du projet 1 ne remplit ces tableaux. Une recherche multi-étapes peut être une expérience complémentaire, clairement séparée du minimum demandé.

@@ -1,118 +1,64 @@
-# 05 — Les quatre descripteurs de forme
+# 05 — Descripteurs et contrats scientifiques
 
-Le sujet demande d'implémenter **au minimum trois des quatre** descripteurs de l'article.
+Le sujet exige au moins trois des quatre familles de l'article. La cible propose moments invariants (MI), paramètres géométriques (GP) et moments principaux (PM). Ce choix reste soumis à la résolution des conventions ci-dessous ; aucune famille n'est implémentée dans cette révision.
 
-## 1. Moments invariants
+## Références et représentation
 
-Les moments décrivent la distribution spatiale de la forme. Pour une densité `f(x,y,z)`, l'article utilise des moments de la forme :
+Les sections 3.1 à 3.5 du PDF définissent les moments et représentations. Leurs textes ont été extraits lors de l'analyse ; contrôler visuellement les formules avant codage, en particulier les indices et puissances. La densité f et la méthode d'intégration/discrétisation devront être documentées et cohérentes entre modèles.
 
-\[
-m_{lmn} = \iiint x^l y^m z^n f(x,y,z)\,dx\,dy\,dz
-\]
+Le moment général est `m_lmn = intégrale(x^l y^m z^n f(x,y,z) dx dy dz)`. Les moments centraux utilisent les coordonnées relatives au centroïde. Une moyenne des sommets d'un maillage n'est pas une intégrale de volume.
 
-Les moments centraux $\mu_{lmn}$ éliminent l'effet de la translation. La normalisation par le volume $\mu_{000}$ élimine l'effet de l'échelle :
+## 1 — Moments invariants : trois composantes
 
-\[
-I_{lmn} = \frac{\mu_{lmn}}{\mu_{000}^{5/3}}
-\]
+Pour les moments centraux **d'ordre 2**, définir `I_lmn = mu_lmn / mu_000^(5/3)` ; `mu_000` représente le volume dans le modèle de densité retenu. L'exposant 5/3 ici ne doit pas être généralisé à des ordres quelconques.
 
-L'article (p. 6, éq. 3.6 à 3.9) forme la matrice symétrique $I$ des moments normalisés d'ordre 2 et en extrait les trois invariants $F_1$, $F_2$, $F_3$ :
+```text
+I = [ I200  I110  I101 ]
+    [ I110  I020  I011 ]
+    [ I101  I011  I002 ]
 
-\[
-F_1 = I_{200} + I_{020} + I_{002}
-\]
-
-\[
-F_2 = I_{002}I_{200} + I_{002}I_{020} + I_{020}I_{200} - I_{101}^2 - I_{110}^2 - I_{011}^2
-\]
-
-\[
-F_3 = I_{002}I_{200}I_{020} + 2I_{110}I_{011}I_{101} - I_{101}^2 I_{020} - I_{011}^2 I_{200} - I_{110}^2 I_{002}
-\]
-
-Ces quantités correspondent respectivement à la trace, la somme des mineurs principaux $2 \times 2$ et le déterminant de la matrice $I$.
-
-**Vecteur :** `[F1, F2, F3]`.
-
-Étapes :
-1. centrer le modèle à l'origine et calculer les moments centraux $\mu_{lmn}$ ;
-2. calculer le volume $\mu_{000}$ et normaliser par $\mu_{000}^{5/3}$ ;
-3. construire la matrice symétrique $I$ des moments normalisés d'ordre 2 ;
-4. calculer $F_1$, $F_2$, $F_3$.
-
-Selon l'article (section 3.5.3), ces invariants ne nécessitent ni normalisation préalable d'échelle ni normalisation d'orientation (seul le centrage à l'origine est requis), ce qui évite les erreurs induites par le rééchelonnement. Tester l'invariance en translatant, tournant et redimensionnant un modèle.
-
-## 2. Paramètres géométriques
-
-L'article cite cinq caractéristiques :
-- deux rapports de dimensions (*aspect ratios*) ;
-- le rapport surface totale / volume ;
-- le facteur d'échelle utilisé pour normaliser le modèle ;
-- le volume global.
-
-Le rapport surface/volume est :
-
-\[
-r_{SV} = \frac{A}{V}
-\]
-
-où `A` est la surface et `V` le volume.
-
-L'article ne doit pas être paraphrasé avec une définition arbitraire des deux rapports de dimensions. Confirmer leur convention exacte dans le PDF ou les références méthodologiques avant le codage.
-
-Attention : le volume est généralement problématique pour un maillage ouvert. Certaines valeurs dépendent de l'échelle ; normaliser les caractéristiques avant fusion.
-
-## 3. Moments principaux
-
-Ils décrivent la répartition spatiale de la forme selon ses axes principaux.
-
-\[
-M =
-\begin{bmatrix}
-\mu_{200} & \mu_{110} & \mu_{101}\\
-\mu_{110} & \mu_{020} & \mu_{011}\\
-\mu_{101} & \mu_{011} & \mu_{002}
-\end{bmatrix}
-\]
-
-Les valeurs propres de cette matrice sont les moments principaux :
-
-\[
-D_{PM} = [\lambda_1,\lambda_2,\lambda_3]
-\]
-
-Trier les valeurs propres de manière constante, par exemple décroissante. Documenter la densité utilisée et la normalisation. Selon l'article, ces moments sont invariants à la translation et à l'orientation, mais dépendent de l'échelle.
-
-## 4. Valeurs propres du graphe squelettique
-
-Construire un graphe depuis le squelette, puis une matrice d'adjacence pondérée. Les poids peuvent dépendre du type de relation entre nœuds. Calculer ensuite les valeurs propres.
-
-Difficultés :
-- détecter les types de nœuds ;
-- définir les poids ;
-- obtenir une représentation de taille constante ;
-- gérer les valeurs propres complexes et leur ordre ;
-- reproduire les conventions de l'article.
-
-L'article indique que ce descripteur, utilisé seul, est moins satisfaisant dans ses expériences.
-
-## 5. Trois descripteurs conseillés
-
-Commencer par :
-1. moments invariants ;
-2. paramètres géométriques ;
-3. moments principaux.
-
-Ce choix suit la conclusion comparative de l'article et évite de commencer par la partie graphe, plus délicate.
-
-## 6. Contrat logiciel
-
-Chaque module devrait fournir un vecteur numérique 1D, fini et reproductible :
-
-```python
-def compute_descriptor(mesh, preprocessing_result=None):
-    # Retourner un vecteur numérique documenté.
-    ...
+F1 = I200 + I020 + I002
+F2 = I200*I020 + I200*I002 + I020*I002 - I110² - I101² - I011²
+F3 = I200*I020*I002 + 2*I110*I011*I101
+     - I200*I011² - I020*I101² - I002*I110²
 ```
 
-Vérifier dimension fixe, absence de NaN/infini, ordre documenté des composantes et application du même calcul aux modèles indexés et à la requête.
+Le vecteur est `[F1, F2, F3]` : trace, somme des mineurs principaux d'ordre 2 et déterminant (équations 3.6 à 3.9). L'article décrit leur invariance à la translation, à l'échelle et à l'orientation. Le centrage est nécessaire ; un rééchelonnement ou alignement préalable n'est pas indispensable à cette construction.
+
+Contrôles : volume positif, matrice symétrique, valeurs finies, cohérence entre calcul direct et propriétés de la matrice ; translations/rotations/changements d'échelle de cas connus avec tolérance de discrétisation.
+
+## 2 — Paramètres géométriques : cinq composantes prévues
+
+La section 3.5.2 cite deux aspect ratios, le rapport surface totale/volume, le facteur utilisé pour normaliser l'échelle et le volume global. Ces paramètres proviennent du modèle original et du modèle normalisé.
+
+Le paragraphe ne spécifie pas explicitement les deux rapports ni l'état exact de chaque quantité. **Avant codage**, fixer l'ordre des composantes, les dimensions employées, l'orientation de la boîte éventuelle et la représentation originale/normalisée de chaque mesure, après vérification des sources méthodologiques disponibles. Si une convention reste absente, présenter le choix comme une adaptation du groupe et le consigner dans le document 10.
+
+Ne pas substituer au volume physique un nombre de voxels sans prendre en compte leur volume élémentaire. Ne pas remplacer silencieusement une surface volumique par celle d'une enveloppe ou d'un maillage réparé. Conserver le facteur d'échelle et les quantités originales lors du prétraitement.
+
+Contrôles : cinq composantes dans un ordre fixé, unités documentées, volume non nul, absence de division par zéro. Le rapport A/V, le volume original et le facteur d'échelle n'ont pas tous une invariance d'échelle intrinsèque.
+
+## 3 — Moments principaux : trois composantes
+
+La section 3.5.3 et l'équation 3.10 utilisent les valeurs propres de la matrice des moments d'ordre 2 centrés :
+
+```text
+M = [ mu200  mu110  mu101 ]
+    [ mu110  mu020  mu011 ]
+    [ mu101  mu011  mu002 ]
+```
+
+Le vecteur proposé est constitué des trois valeurs propres triées par ordre décroissant. Utiliser la matrice symétrique appropriée ; ne pas la remplacer implicitement par le tenseur mécanique d'inertie ou une covariance des sommets. Les moments du modèle normalisé réduisent l'effet d'échelle, selon l'article.
+
+Contrôles : matrice symétrique, spectre réel, valeurs non négatives à la tolérance numérique près et invariance à la translation/orientation attendue. Une petite valeur négative due à l'arrondi doit être distinguée d'une matrice incorrecte, avec seuil documenté.
+
+## 4 — Spectre du graphe squelettique : famille non retenue dans le minimum
+
+La section 3.5.4 décrit les valeurs propres d'une matrice d'adjacence pondérée. Les poids dépendent des relations entre types de nœuds ; ils ne doivent pas être inventés comme une reproduction de l'article. Résoudre construction du graphe, poids, ordre et dimension avant toute implémentation éventuelle.
+
+La squelettisation reste réalisée et affichable dans le projet minimal, même sans cette famille. L'article signale une faible sélectivité du spectre seul dans ses expériences ; cela n'est pas un résultat mesuré sur notre benchmark.
+
+## Contrat commun et interprétation
+
+Chaque résultat fournit famille, vecteur 1D, noms ordonnés, dimension, version et tentative/configuration de prétraitement. Refuser NaN/infini, source invalide ou convention incompatible. Les dimensions attendues du trio sont **3 / 5 / 3**.
+
+MI et PM proviennent de moments d'ordre 2 : les invariants sont liés aux fonctions symétriques des valeurs propres de la matrice normalisée. Leurs informations peuvent être redondantes. Évaluer leur fusion est requis par le projet, mais son amélioration n'est pas garantie.

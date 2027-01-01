@@ -1,73 +1,48 @@
-# 03 — Dataset : téléchargement et préparation
+# 03 — Dataset et sélection du corpus
 
-## Source officielle
+## Sources et inspection
 
-Le sujet du cours donne l'adresse :
+Le sujet indique `http://www.ipet.gr/~akoutsou/benchmark/`. Une copie locale est présente à `3DPotteryDataset_v_1/`. Les en-têtes de deux OBJ examinés indiquent « 3D Pottery Benchmark Ver. 1.0 ». Cette inspection locale ne constitue pas une vérification de la provenance du téléchargement ou de sa licence.
 
-https://www.ipet.gr/~akoutsou/benchmark/
+Comptages exécutés le 1er janvier 2027 avec PowerShell et Python standard :
 
-Ouvrir cette page et suivre le lien de téléchargement proposé. Ne pas supposer qu'une URL directe de ZIP reste valide.
+| Élément observé | Effectif |
+|---|---:|
+| Sous-dossiers de `3D Models/`, agrégateur compris | 37 |
+| Fichiers OBJ dans `All Models/` | 1 012 |
+| Fichiers OBJ dans les 36 autres dossiers | 1 012 |
+| Noms de fichiers distincts dans ces 36 dossiers | 1 012 |
+| Fichiers JPG dans `Thumbnails/` | 1 012 |
+| Fichiers de métadonnées à la racine | 1 XLS et 2 TXT |
 
-## Procédure
+Les ensembles de noms OBJ des catégories et de l'agrégateur sont égaux. L'identité des contenus n'a pas été contrôlée par empreinte. Indexer les catégories sélectionnées, sans ajouter `All Models` comme catégorie. L'[inventaire par dossier](inventaire_dataset.csv) décrit des fichiers présents, pas des géométries validées.
 
-1. Ouvrir la page du benchmark.
-2. Repérer la section de téléchargement.
-3. Télécharger l'archive et lire les éventuelles instructions/licences.
-4. Extraire l'archive dans `dataset/raw/`.
-5. Conserver l'archive originale.
-6. Examiner les extensions et l'arborescence réelles.
+Les fichiers disponibles sont `3D Pottery_Groundtruth_and_Metadata.xls`, `Database_vessels_sorted_per_id_and_groundtruth.txt` et `Vessel Categories.txt`. Les premières lignes du fichier de correspondance contiennent identifiant, nom OBJ et catégorie. Contrôler toutes les lignes et les correspondances avant de produire la vérité terrain ; la simple liste des catégories ne prouve pas leur présence dans les dossiers.
 
-## Inspection obligatoire
+## Six dossiers proposés
 
-Produire un inventaire indiquant :
-- nombre total de fichiers ;
-- extensions présentes ;
-- nombre de modèles par dossier ;
-- fichiers absents ou illisibles ;
-- métadonnées ou fichiers de classification disponibles ;
-- unités et conventions géométriques si elles sont documentées.
+| Dossier exact | Fichiers OBJ observés | Motif de la proposition |
+|---|---:|---|
+| Alabastron | 55 | Effectif permettant plusieurs requêtes |
+| Amphora | 96 | Catégorie de référence plus représentée |
+| Kalathos | 54 | Diversifier les familles de récipients |
+| Modern-Glass | 48 | Ajouter des formes modernes |
+| Native American - Bottle | 36 | Diversifier l'origine des formes |
+| Psykter | 48 | Compléter les six classes |
+| **Total avant validation** | **337** | **Six sous-dossiers, dans la plage imposée** |
 
-Ne pas annoncer un nombre de modèles ou une liste de catégories avant d'avoir vérifié l'archive téléchargée.
+Ce choix est une proposition d'implémentation. L'homogénéité géométrique et la lisibilité ne sont pas encore démontrées. La sélection devra être confirmée après examen de modèles représentatifs et des métadonnées. `Abstract` et `Other` sont écartés de cette proposition parce que leurs étiquettes sont peu spécifiques ; il ne s'agit pas d'une conclusion mesurée sur leur qualité.
 
-## Choisir 5 à 7 sous-dossiers
+## Organisation retenue
 
-Le sujet demande entre cinq et sept sous-dossiers pour les tests.
+Conserver le dataset à son emplacement actuel, ignoré par Git. Ne pas créer de deuxième copie `dataset/raw/` ou `selected/`. Un futur manifeste versionné sous `Perceptra/configs/cbir3d/` contiendra chemins relatifs, identifiants, catégories et empreintes. La configuration résoudra les chemins à partir d'une racine de données explicite.
 
-1. Lister les sous-dossiers.
-2. Compter les modèles exploitables dans chacun.
-3. Choisir cinq catégories avec un effectif raisonnable.
-4. Ajouter une ou deux catégories si le volume reste gérable.
-5. Expliquer les critères de sélection dans le rapport.
+Les sorties iront sous le stockage configuré de Perceptra, dans `cbir3d/processed/`, `cbir3d/indexes/` et `cbir3d/experiments/`. L'archive d'origine, si disponible, reste une source locale ; elle n'est pas requise pour la réorganisation documentaire.
 
-Si les dossiers représentent des catégories, elles peuvent servir à définir la pertinence : deux modèles d'une même catégorie sont considérés pertinents. Vérifier cette interprétation dans les métadonnées et expliquer que l'appartenance à une catégorie ne signifie pas nécessairement une identité géométrique.
+## Contrôles avant ingestion
 
-> **Constat sur le dataset local (`3DPotteryDataset_v_1/3D Models`) :** 37 sous-dossiers de fichiers `.obj` sont présents. Le dossier `All Models` (1012 fichiers) est un agrégateur et doit être exclu de la sélection. Les dossiers `Abstract` et `Other` regroupent des formes hétérogènes ; privilégier des catégories homogènes et suffisamment peuplées (par exemple parmi `Amphora`, `Alabastron`, `Kalathos`, `Modern-Vase`, `Modern-Glass`, `Psykter`, `Native American - Bottle`).
+Pour chaque modèle : lecture effective des sommets/faces, coordonnées finies, étendue non nulle, composants, faces dégénérées, fermeture et orientation. La présence d'un fichier OBJ ne garantit ni un volume bien défini ni un maillage fermé. Les deux en-têtes examinés ne permettent pas de généraliser ces propriétés.
 
-## Organisation locale
+Vérifier les noms avec espaces et les éventuelles ressources externes référencées par les OBJ. Le chargeur ne doit pas dépendre de textures pour calculer les descripteurs de forme. Détecter les doublons par empreinte ; résoudre les étiquettes contradictoires avant évaluation.
 
-```text
-dataset/
-├── raw/
-├── selected/
-├── processed/
-│   ├── normalized/
-│   ├── voxels/
-│   └── skeletons/
-└── metadata/
-    ├── inventory.csv
-    └── ground_truth.csv
-```
-
-## Formats
-
-Ne pas supposer que tous les fichiers sont OBJ. Vérifier les extensions et confirmer que la bibliothèque sait lire sommets, faces et composants. Vérifier aussi les unités, les maillages ouverts et les géométries dégénérées.
-
-## Contrôles de qualité
-
-Pour chaque modèle : vérifier qu'il s'ouvre, contient sommets et faces, possède des coordonnées finies et que son volume peut être calculé si nécessaire. Journaliser les erreurs sans arrêter le traitement de toute la base.
-
-Exemple de colonnes CSV :
-
-```text
-model_id,relative_path,category,format,n_vertices,n_faces,is_watertight,status
-```
+Le futur inventaire par modèle indiquera : identifiant, chemin relatif, classe, empreinte, sommets/faces, fermeture, statut et raison d'exclusion. Les effectifs finaux seront recalculés après validation ; le nombre 337 ne doit jamais être présenté comme le nombre de modèles déjà indexés.

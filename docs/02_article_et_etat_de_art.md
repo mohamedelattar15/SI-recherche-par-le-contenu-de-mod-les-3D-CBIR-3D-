@@ -57,3 +57,9 @@ L'article rapporte une amélioration de 51 % pour sa stratégie multi-étapes pa
 ## Référence bibliographique
 
 Auteurs et affiliation figurant sur la première page du PDF fourni : K. Lou, S. Prabhakar et K. Ramani, *Content-based Three-dimensional Engineering Shape Search*, Purdue University (PRECISE, School of Mechanical Engineering & Department of Computer Science), West Lafayette, IN 47907, 12 pages. L'année et le support de publication ne sont pas imprimés sur la première page du PDF (les références [6] et [8] datent de 2003) : vérifier le support exact dans les métadonnées officielles avant de le compléter.
+
+## Vérification pour la conception intégrée
+
+Les sections 2 à 5 du PDF ont été consultées par extraction textuelle lors de la révision du 1er janvier 2027. La séparation interface/serveur/base décrite dans l'article est compatible avec les couches déjà présentes dans Perceptra ; les choix technologiques de l'article ne doivent pas être reproduits automatiquement.
+
+La synthèse distingue désormais la fusion linéaire proposée pour E4 de la recherche multi-étapes de la section 4.2. Le feedback est désactivé dans les tests rapportés par les auteurs ; il n'est pas une exigence supplémentaire de notre projet. Voir les documents 04 à 07 pour les conventions à résoudre et le protocole adapté au benchmark local.

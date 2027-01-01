@@ -1,81 +1,67 @@
-# Mini-projet SI — Recherche par le contenu de modèles 3D
+# Perceptra — extension de recherche de modèles 3D
 
-Guide de compréhension, de conception et de réalisation du mini-projet.  
-**Échéance annoncée : 16 janvier 2027.**
+Le mini-projet 2 ajoute la recherche par la forme 3D à **Perceptra**, l'application de recherche d'images du mini-projet 1. Le même frontend SvelteKit, le même backend Flask et la même base applicative accueilleront un module métier 3D distinct.
 
-## Objectif
+**État : conception documentée ; moteur 3D non implémenté.** Les fonctionnalités présentes dans `Perceptra/` concernent le projet 1. La remise indiquée par le professeur est le **16 janvier 2027**.
 
-Développer une extension de l'application Web du premier mini-projet afin de rechercher des modèles 3D similaires à partir de leur forme.
+## Sources et exigences
 
-Le système doit charger une base de modèles, prétraiter chaque modèle, calculer au moins **3 des 4 descripteurs** de l'article, stocker et indexer les vecteurs, comparer une requête aux modèles de la base, afficher les plus proches et évaluer les performances.
+- [Énoncé officiel](Mini-projet%20SI.md) : exigences et livrables.
+- [Article fourni](Content-based_Three-dimensional_Engineering_Shape_.pdf) : définitions scientifiques.
+- [Application existante](Perceptra/) : architecture et conventions.
+- [Documentation de conception](docs/README.md) : analyse, choix, contrats et limites.
+- [Plan de développement](PLAN_DE_DEVELOPPEMENT.md) : étapes et critères de validation.
+- [Consignes des agents](AGENTS.md) : règles de contribution.
 
-## Parcours de lecture
+Le sujet demande 5 à 7 sous-dossiers du benchmark, normalisation, voxelisation et squelettisation, au moins 3 des 4 descripteurs calculés, stockés et affichés, une indexation simple, une distance justifiée et une comparaison individuelle et combinée. Le rapport de 8 à 15 pages accompagne le code commenté.
 
-| Fichier | Sujet |
-|---|---|
-| [01 — Comprendre le sujet](docs/01_comprendre_le_projet.md) | Problème, objectifs, livrables |
-| [02 — Article et synthèse critique](docs/02_article_et_etat_de_art.md) | Article, idées, forces et limites |
-| [03 — Dataset](docs/03_dataset.md) | Téléchargement, formats, catégories |
-| [04 — Prétraitement 3D](docs/04_pretraitement_3d.md) | Normalisation, voxelisation, squelettisation |
-| [05 — Descripteurs](docs/05_descripteurs.md) | Les quatre descripteurs |
-| [06 — Indexation et recherche](docs/06_indexation_recherche.md) | Vecteurs, distances, fusion |
-| [07 — Évaluation et expériences](docs/07_evaluation_experiences.md) | Precision, Recall, AP, mAP |
-| [08 — Architecture et plan](docs/08_architecture_plan.md) | Code, tests et rapport |
-
-## Pipeline général
+## Organisation du dépôt
 
 ```text
-Dataset 3D
-  -> inspection et validation
-  -> normalisation
-  -> voxelisation
-  -> squelettisation
-  -> calcul d'au moins 3 descripteurs
-  -> stockage et indexation
-  -> extraction des descripteurs de la requête
-  -> calcul des distances et classement
-  -> affichage et évaluation
+./
+├── Mini-projet SI.md                  # énoncé conservé
+├── Content-based_...pdf               # article conservé
+├── README.md                         # entrée du dépôt
+├── AGENTS.md                         # règles de contribution
+├── PLAN_DE_DEVELOPPEMENT.md           # progression
+├── docs/                             # conception du projet 2
+├── Perceptra/                        # application et future extension
+│   ├── src/                          # Flask : routes, modèles, services
+│   ├── web/                          # SvelteKit
+│   ├── migrations/                   # migrations SQLAlchemy
+│   └── tests/                        # tests backend existants
+└── 3DPotteryDataset_v_1/              # données locales ignorées par Git
 ```
 
-## Technologies de départ
+Les futurs modules seront ajoutés dans `Perceptra/` selon [l'architecture cible](docs/08_architecture_plan.md). Aucun second backend ni frontend n'est prévu. Le dataset conserve son emplacement ; un manifeste référencera les catégories sélectionnées sans recopier les sources.
 
-- `trimesh` : lecture et manipulation de maillages ;
-- `numpy`, `scipy` : calculs numériques, matrices et distances ;
-- `scikit-image` : traitement de volumes, à vérifier pour le thinning 3D ;
-- `networkx` : graphe squelettique si le 4e descripteur est implémenté ;
-- `sqlite3` : stockage ;
-- `plotly` ou `pyvista` : visualisation 3D ;
-- `flask` : intégration Web.
+## Données disponibles
 
-Les bibliothèques ne remplacent pas les formules de l'article. Documenter précisément les fonctions et paramètres utilisés.
+Inspection locale du 1er janvier 2027 : 37 dossiers dans `3D Models/`, dont `All Models` ; 1 012 OBJ répartis dans les 36 autres dossiers et 1 012 dans l'agrégateur. Les ensembles de noms concordent ; l'identité des contenus n'a pas été vérifiée. Ne pas compter ces deux représentations comme 2 024 modèles distincts.
 
-## Décisions à valider
+Six dossiers sont proposés pour **337 fichiers avant validation géométrique** : Alabastron, Amphora, Kalathos, Modern-Glass, Native American - Bottle et Psykter. La sélection reste à confirmer après contrôle des modèles et des métadonnées. Voir [le dossier dataset](docs/03_dataset.md).
 
-- formats réels des fichiers ;
-- 5 à 7 sous-dossiers choisis ;
-- résolution voxel ;
-- méthode de squelettisation 3D ;
-- définition exacte des rapports géométriques ;
-- normalisation des distances ;
-- vérité terrain et pertinence ;
-- méthode de fusion des descripteurs.
+## Démarrer l'application existante
 
-Ne pas inventer de résultats : toutes les performances doivent provenir des expériences exécutées.
+Ces commandes correspondent aux points d'entrée présents ; elles n'ont pas été exécutées pendant la révision documentaire. Consulter aussi [le README de Perceptra](Perceptra/README.md). Vérifier la disponibilité et la compatibilité des versions déclarées pendant la préparation de l'environnement.
 
-## Livrables
+Depuis `Perceptra/`, avec Python compatible avec `pyproject.toml` et uv :
 
-- rapport PDF de 8 à 15 pages ;
-- dossier du projet avec code commenté ;
-- intégration à l'application Web du premier mini-projet ;
-- tableaux, courbes et résultats expérimentaux ;
-- bibliographie avec notes de fin.
+```powershell
+uv sync --locked
+uv run flask --app src.app:create_app db upgrade
+uv run dev
+```
 
-## Sources
+Dans un second terminal, depuis `Perceptra/web/`, avec Bun :
 
-Article fourni dans le cours : *Content-based Three-dimensional Engineering Shape Search* (PDF joint).  
-Dataset indiqué dans le sujet : https://www.ipet.gr/~akoutsou/benchmark/
+```powershell
+bun install --frozen-lockfile
+bun run dev
+```
 
-## Pilotage du développement
+Flask utilise par défaut le port 7000 en développement. Il n'existe pas encore de commande d'ingestion ou d'évaluation **3D**. Les fichiers `uv.lock` et `bun.lock` existants restent les références des dépendances.
 
-- [Plan de développement](PLAN_DE_DEVELOPPEMENT.md) — étapes, validations et livrables.
-- [AGENTS.md](AGENTS.md) — règles à suivre par les agents IA et les contributeurs.
+## Lecture conseillée
+
+Commencer par [l'index documentaire](docs/README.md), puis le cadrage, l'architecture, les contrats et les décisions ouvertes. Les performances 3D restent à mesurer.
